@@ -1,8 +1,8 @@
-# Post-resuscitation bedside motor awakening anchors modality-adaptive conformal triage after traumatic brain injury
+# Post-resuscitation motor awakening unmasks reversible coma for conformal survival triage after traumatic brain injury
 
 Open analytical pipeline, six-cohort external validation scripts, clinical acuity & multi-endpoint audits, sequential 0-to-72-h Mondrian split-conformal triage, and zero-server 1,500-tree bedside calculator for:
 
-> Sheng J\*, Liu X, Lin R, Sun Q, Chen X, Li K, Chen W\*. **Post-resuscitation bedside motor awakening anchors modality-adaptive conformal triage after traumatic brain injury.** *Critical Care* (submitted to Thematic Collection: *The Logic of Critical Care: Integrating Physiology and Evidence*).
+> Sheng J\*, Liu X, Lin R, Sun Q, Chen X, Li K, Chen W\*. **Post-resuscitation motor awakening unmasks reversible coma for conformal survival triage after traumatic brain injury.** *Critical Care* (submitted to Thematic Collection: *The Logic of Critical Care: Integrating Physiology and Evidence*).
 
 ## Overview (`v6.1` Six-Cohort Transcontinental Edition)
 - **Study scale**: `12,181` primary trauma/TBI admissions (`21,131` expanded acute brain injury [ABI] stays) across `134` unique hospitals in North America, Europe, and Asia (`MIMIC-IV`, `MIMIC-III CareVue`, `eICU-CRD`, Swiss `HiRID`, Dutch `AmsterdamUMCdb`, and Chinese `JinhuaNSICU` [CNCB-NGDC `OMIX011033`]).
