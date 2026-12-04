@@ -1,0 +1,387 @@
+{
+  "within_patient_endpoint_invariance": {
+    "MIMIC_IV_IntVal": {
+      "registry_28d_primary": {
+        "n": 483,
+        "events": 81,
+        "event_pct": 16.77,
+        "auroc": 0.9111,
+        "ci95": [
+          0.8823,
+          0.9374
+        ]
+      },
+      "inhospital_28d": {
+        "n": 483,
+        "events": 49,
+        "event_pct": 10.14,
+        "auroc": 0.935,
+        "ci95": [
+          0.9058,
+          0.9605
+        ]
+      },
+      "inhospital_allstay": {
+        "n": 483,
+        "events": 52,
+        "event_pct": 10.77,
+        "auroc": 0.9329,
+        "ci95": [
+          0.9037,
+          0.9598
+        ]
+      },
+      "diff_inhosp28_vs_reg28": {
+        "delta_alt_minus_primary": 0.0239,
+        "ci95": [
+          -0.0036,
+          0.0519
+        ],
+        "p_two_sided": 0.091
+      },
+      "diff_inhospAll_vs_reg28": {
+        "delta_alt_minus_primary": 0.0218,
+        "ci95": [
+          -0.0052,
+          0.0505
+        ],
+        "p_two_sided": 0.122
+      },
+      "post_discharge_28d_deaths_n": 32
+    },
+    "MIMIC_III_CareVue": {
+      "registry_28d_primary": {
+        "n": 839,
+        "events": 155,
+        "event_pct": 18.47,
+        "auroc": 0.8848,
+        "ci95": [
+          0.8564,
+          0.9104
+        ]
+      },
+      "inhospital_28d": {
+        "n": 839,
+        "events": 130,
+        "event_pct": 15.49,
+        "auroc": 0.8995,
+        "ci95": [
+          0.8705,
+          0.9257
+        ]
+      },
+      "inhospital_allstay": {
+        "n": 839,
+        "events": 132,
+        "event_pct": 15.73,
+        "auroc": 0.9008,
+        "ci95": [
+          0.8725,
+          0.9268
+        ]
+      },
+      "diff_inhosp28_vs_reg28": {
+        "delta_alt_minus_primary": 0.0147,
+        "ci95": [
+          -0.0011,
+          0.0318
+        ],
+        "p_two_sided": 0.067
+      },
+      "diff_inhospAll_vs_reg28": {
+        "delta_alt_minus_primary": 0.016,
+        "ci95": [
+          0.0003,
+          0.0328
+        ],
+        "p_two_sided": 0.045
+      },
+      "post_discharge_28d_deaths_n": 25
+    },
+    "AmsterdamUMCdb_Trauma": {
+      "registry_28d_primary": {
+        "n": 1052,
+        "events": 92,
+        "event_pct": 8.75,
+        "auroc": 0.8445,
+        "ci95": [
+          0.8112,
+          0.8758
+        ]
+      },
+      "icu_mortality": {
+        "n": 1052,
+        "events": 75,
+        "event_pct": 7.13,
+        "auroc": 0.8788,
+        "ci95": [
+          0.8439,
+          0.9083
+        ]
+      },
+      "diff_icu_vs_reg28": {
+        "delta_alt_minus_primary": 0.0343,
+        "ci95": [
+          0.0131,
+          0.0576
+        ],
+        "p_two_sided": 0.001
+      },
+      "post_icu_28d_deaths_n": 26,
+      "icu_mortality_28d": {
+        "n": 1052,
+        "events": 66,
+        "event_pct": 6.27,
+        "auroc": 0.8658,
+        "ci95": [
+          0.8249,
+          0.9007
+        ]
+      },
+      "icu_deaths_gt28d_n": 9
+    },
+    "eICU_CRD": {
+      "inhospital_28d_primary": {
+        "n": 4440,
+        "events": 520,
+        "event_pct": 11.71,
+        "auroc": 0.8258,
+        "ci95": [
+          0.8074,
+          0.8442
+        ]
+      },
+      "inhospital_allstay": {
+        "n": 4440,
+        "events": 530,
+        "event_pct": 11.94,
+        "auroc": 0.8232,
+        "ci95": [
+          0.8045,
+          0.8422
+        ]
+      },
+      "diff_allstay_vs_28d": {
+        "delta_alt_minus_primary": -0.0026,
+        "ci95": [
+          -0.0066,
+          0.0004
+        ],
+        "p_two_sided": 0.111
+      }
+    },
+    "JinhuaNSICU_TBI": {
+      "inhospital_28d_primary": {
+        "n": 1941,
+        "events": 240,
+        "event_pct": 12.36,
+        "auroc": 0.8087,
+        "ci95": [
+          0.7806,
+          0.8343
+        ]
+      },
+      "terminal_coma_autodischarge_composite_28d": {
+        "n": 1941,
+        "events": 255,
+        "event_pct": 13.14,
+        "auroc": 0.8104,
+        "ci95": [
+          0.782,
+          0.8356
+        ]
+      },
+      "inhospital_allstay": {
+        "n": 1941,
+        "events": 286,
+        "event_pct": 14.73,
+        "auroc": 0.8146,
+        "ci95": [
+          0.7896,
+          0.8389
+        ]
+      },
+      "diff_composite_vs_28d": {
+        "delta_alt_minus_primary": 0.0017,
+        "ci95": [
+          -0.0052,
+          0.0086
+        ],
+        "p_two_sided": 0.626
+      },
+      "diff_allstay_vs_28d": {
+        "delta_alt_minus_primary": 0.0059,
+        "ci95": [
+          -0.0052,
+          0.0171
+        ],
+        "p_two_sided": 0.289
+      }
+    }
+  },
+  "cross_regime_summary": {
+    "civil_registry_3cohorts_val": {
+      "cohorts": [
+        "MIMIC_IV_IntVal",
+        "MIMIC_III_CareVue",
+        "AmsterdamUMCdb_Trauma"
+      ],
+      "total_with_dev_n": 4591,
+      "val_pooled_raw_p": {
+        "n": 2374,
+        "events": 328,
+        "event_pct": 13.82,
+        "auroc": 0.8724,
+        "ci95": [
+          0.8546,
+          0.889
+        ]
+      },
+      "val_pooled_recal_p": {
+        "n": 2374,
+        "events": 328,
+        "event_pct": 13.82,
+        "auroc": 0.8804,
+        "ci95": [
+          0.8627,
+          0.898
+        ]
+      },
+      "val_recal_brier": 0.082,
+      "conformal_90_coverage_pct": 90.64,
+      "conformal_90_consensus_oof_pct": 90.69,
+      "platt_transfer_coverage_pct": 92.54
+    },
+    "inhospital_icu_3cohorts_val": {
+      "cohorts": [
+        "eICU_CRD",
+        "HiRID_Trauma",
+        "JinhuaNSICU_TBI_S06"
+      ],
+      "total_n": 7590,
+      "val_pooled_raw_p": {
+        "n": 7590,
+        "events": 861,
+        "event_pct": 11.34,
+        "auroc": 0.8323,
+        "ci95": [
+          0.8193,
+          0.8462
+        ]
+      },
+      "val_pooled_recal_p": {
+        "n": 7590,
+        "events": 861,
+        "event_pct": 11.34,
+        "auroc": 0.834,
+        "ci95": [
+          0.8212,
+          0.8476
+        ]
+      },
+      "val_recal_brier": 0.0797,
+      "conformal_90_coverage_pct": 93.08,
+      "conformal_90_consensus_oof_pct": 93.11,
+      "platt_transfer_coverage_pct": 96.13
+    },
+    "inhospital_icu_flowsheet_charted_2cohorts_val": {
+      "cohorts": [
+        "eICU_CRD_Motor_Charted (n=2,889)",
+        "HiRID_Trauma (n=1,209)"
+      ],
+      "val_pooled_raw_p": {
+        "n": 4098,
+        "events": 446,
+        "event_pct": 10.88,
+        "auroc": 0.8812,
+        "ci95": [
+          0.8633,
+          0.8968
+        ]
+      },
+      "val_pooled_recal_p": {
+        "n": 4098,
+        "events": 446,
+        "event_pct": 10.88,
+        "auroc": 0.8813,
+        "ci95": [
+          0.8635,
+          0.8968
+        ]
+      },
+      "val_recal_brier": 0.0676,
+      "conformal_90_consensus_oof_pct": 90.51
+    }
+  },
+  "pre_landmark_exit_accounting": {
+    "MIMIC_IV": {
+      "screened_adult_firststay_n": 2751,
+      "landmark_24h_n": 2700,
+      "excluded_lt24h_total_n": 51,
+      "excluded_lt24h_pct": 1.85,
+      "hyperacute_death_le24h_n": 51,
+      "hyperacute_death_median_gcs": 3.0,
+      "hyperacute_death_median_motor": 1.0,
+      "early_live_icu_exit_lt24h_n": 0,
+      "early_live_exit_median_gcs": null,
+      "early_live_exit_d28_deaths_n": 0
+    },
+    "MIMIC_III_AllAdult": {
+      "screened_adult_n": 1425,
+      "landmark_24h_n": 1400,
+      "excluded_lt24h_total_n": 25,
+      "excluded_lt24h_pct": 1.75,
+      "hyperacute_death_le24h_n": 25,
+      "hyperacute_death_median_gcs": 3.0,
+      "hyperacute_death_median_motor": 1.0,
+      "early_live_icu_exit_lt24h_n": 0,
+      "early_live_exit_median_gcs": null
+    },
+    "eICU_CRD": {
+      "raw_dx_hits_n": 6677,
+      "screened_adult_firststay_n": 5990,
+      "landmark_24h_n": 4440,
+      "excluded_lt24h_total_n": 1550,
+      "excluded_lt24h_pct": 25.88,
+      "hyperacute_hosp_death_n": 218,
+      "hyperacute_death_median_gcs": 4.0,
+      "early_live_icu_exit_lt24h_n": 1332,
+      "early_live_exit_median_gcs": 15.0,
+      "unrecorded_zero_hosp_stays_n": 402,
+      "unrecorded_partial_hosp_stays_n": 1149,
+      "n_partial_charting_hospitals": 34
+    },
+    "HiRID_6_to_24h": {
+      "active_at_6h_n": 1664,
+      "landmark_24h_n": 1209,
+      "exited_6_to_24h_n": 455,
+      "exited_6_to_24h_pct": 27.34,
+      "icu_deaths_6_to_24h_n": 61,
+      "deaths_median_gcs": 3.0,
+      "live_stepdown_6_to_24h_n": 394,
+      "live_stepdown_median_gcs": 15.0
+    },
+    "AmsterdamUMCdb_6_to_24h": {
+      "active_at_6h_n": 1444,
+      "landmark_24h_n": 1052,
+      "exited_6_to_24h_n": 392,
+      "exited_6_to_24h_pct": 27.15,
+      "deaths_le24h_n": 19,
+      "deaths_median_gcs": 3.0,
+      "live_stepdown_6_to_24h_n": 373,
+      "live_stepdown_median_gcs": 15.0,
+      "live_stepdown_d28_deaths_n": 6
+    },
+    "MIMIC_III_CareVue": {
+      "screened_adult_carevue_firststay_n": 1020,
+      "landmark_24h_n": 839,
+      "excluded_lt24h_total_n": 181,
+      "excluded_lt24h_pct": 17.75,
+      "hyperacute_death_le24h_n": 36,
+      "hyperacute_death_median_gcs": 9.5,
+      "early_live_icu_exit_lt24h_n": 145,
+      "early_live_exit_median_gcs": null,
+      "early_live_exit_d28_deaths_n": 1
+    }
+  }
+}
