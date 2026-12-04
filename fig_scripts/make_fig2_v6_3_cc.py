@@ -145,19 +145,19 @@ def main():
         ("Amsterdam 24-h vs 72-h (B = 1,000)",      au_t["24"]["ari"],    au_t["24"]["ci95"][0],    au_t["24"]["ci95"][1],    PAL["cobalt"], True),
     ]
     ys = np.arange(len(rows))[::-1]
-    for x_g in [0.25, 0.50, 0.75, 1.00]:
+    for x_g in [0.40, 0.60, 0.80, 1.00]:
         axb.axvline(x_g, color=PAL["grid"], lw=0.70, zorder=0)
-    axb.fill_betweenx([-0.6, len(rows) - 0.15], 0.75, 1.02, color=PAL["teal_bg"], alpha=0.65, zorder=0)
+    axb.fill_betweenx([-0.6, len(rows) - 0.15], 0.75, 1.015, color=PAL["teal_bg"], alpha=0.65, zorder=0)
     axb.axvline(0.75, color=PAL["teal"], lw=0.85, ls="--", alpha=0.65, zorder=1)
     axb.axhline(3.5, color=PAL["border"], lw=0.80, ls="-", zorder=1)
-    axb.axvline(1.03, color=PAL["border"], lw=0.75, ls="-", zorder=1)
+    axb.axvline(1.022, color=PAL["border"], lw=0.75, ls="-", zorder=1)
 
     for y, (lab, med, lo, hi, col, is_main) in zip(ys, rows):
         axb.errorbar(med, y, xerr=[[max(0.0, med - lo)], [max(0.0, hi - med)]], fmt="none",
                      ecolor=col, elinewidth=1.25 if is_main else 1.0, capsize=2.5, capthick=0.9, zorder=3)
         axb.scatter([med], [y], marker="D" if is_main else "s", color=col,
                     edgecolor="white", linewidth=0.5, s=26 if is_main else 18, zorder=4)
-        axb.text(1.045, y, f"{med:.3f} [{lo:.3f}–{hi:.3f}]",
+        axb.text(1.036, y, f"{med:.3f} [{lo:.3f}–{hi:.3f}]",
                  fontsize=6.0, fontweight="bold" if is_main else "normal",
                  color=PAL["ink"] if is_main else PAL["slate"], va="center", ha="left", zorder=5)
 
@@ -167,9 +167,9 @@ def main():
         tick.set_color(PAL["ink"] if is_main else PAL["slate"])
         if is_main:
             tick.set_fontweight("bold")
-    axb.set_xlim(0.22, 1.46)
+    axb.set_xlim(0.33, 1.36)
     axb.set_ylim(-0.6, len(rows) - 0.15)
-    axb.set_xticks([0.25, 0.50, 0.75, 1.00])
+    axb.set_xticks([0.40, 0.60, 0.80, 1.00])
     axb.set_xlabel("Adjusted Rand Index (Median [IQR* / 95% CI])", fontweight="bold", color=PAL["ink"])
     handles_b = [
         Line2D([0], [0], marker="D", color=PAL["navy"], lw=1.2, ms=4.5, label="*Discovery bootstrap stability (n = 2,748; IQR)"),
@@ -229,7 +229,8 @@ def main():
     axc.set_xticklabels([f"{nm}\nn = {ns}\n({pa:.0f}% awk)" for (nm, _), ns, pa in zip(c_specs, n_sev_l, pct_awake)],
                         fontsize=6.1, fontweight="bold", color=PAL["ink"], linespacing=1.12)
     axc.set_xlim(-0.50, len(xc) - 0.22)
-    axc.set_ylim(0, 92)
+    axc.set_ylim(0, 88)
+    axc.set_yticks([0, 20, 40, 60, 80])
     axc.set_ylabel("Observed 28-Day Mortality (%, Wilson 95% CI)", fontweight="bold", color=PAL["ink"])
     axc.set_xlabel(f"Severe Admission TBI (GCS 3–8; N = {P5['n_severe_documented']:,} Charted Stays)", fontweight="bold", color=PAL["ink"])
     axc.legend(loc="upper center", bbox_to_anchor=(0.50, -0.255), ncol=1, frameon=False, fontsize=5.95, handlelength=1.4, labelspacing=0.22)
@@ -250,7 +251,7 @@ def main():
         ("Pooled Unsed.",    SD["Pooled_3Country_Severe"]["unsedated_or_light"]),
     ]
     xd = np.arange(len(d_specs))
-    for g_y in [20, 40, 60, 80, 100]:
+    for g_y in [20, 40, 60, 80]:
         axd.axhline(g_y, color=PAL["grid"], lw=0.70, zorder=0)
     axd.axvline(2.5, color=PAL["border"], lw=0.90, ls="--", zorder=1)
 
@@ -283,18 +284,19 @@ def main():
     axd.set_xticklabels([f"{lbl}\nn = {st['n']:,}\n({st['awakening_pct']:.0f}% awk)" for lbl, st in d_specs],
                         fontsize=5.9, fontweight="bold", color=PAL["ink"], linespacing=1.10)
     axd.set_xlim(-0.50, len(xd) - 0.18)
-    axd.set_ylim(0, 104)
+    axd.set_ylim(0, 94)
+    axd.set_yticks([0, 20, 40, 60, 80])
     axd.set_ylabel("Observed 28-Day Mortality (%, Wilson 95% CI)", fontweight="bold", color=PAL["ink"])
     axd.set_xlabel("First-24-h IV Sedation / RASS Status in Severe TBI (GCS 3–8)", fontweight="bold", color=PAL["ink"])
     axd.legend(loc="upper center", bbox_to_anchor=(0.50, -0.255), ncol=1, frameon=False, fontsize=5.85, handlelength=1.4, labelspacing=0.22)
     axd.spines[["top", "right"]].set_visible(False)
 
     for ext in ("png", "pdf"):
-        out_f = OUT / f"Fig2_v6_5_cc.{ext}"
+        out_f = OUT / f"Fig2_v6_6_cc.{ext}"
         if not out_f.exists():
             fig.savefig(out_f, dpi=600 if ext == "png" else None)
     plt.close(fig)
-    print("[saved] Fig2_v6_5_cc.png & .pdf")
+    print("[saved] Fig2_v6_6_cc.png & .pdf")
 
 if __name__ == "__main__":
     main()

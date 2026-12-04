@@ -93,12 +93,12 @@ def main():
     ea = r19c["eicu_hospital_audit"]
     ec = r19c["eicu_motor_charted_subcohort"]
 
-    fig = plt.figure(figsize=(6.0, 3.55), facecolor="white")
-    ax_s1 = fig.add_axes([0.115, 0.165, 0.855, 0.775])
+    fig = plt.figure(figsize=(5.65, 3.65), facecolor="white")
+    ax_s1 = fig.add_axes([0.118, 0.162, 0.850, 0.755])
     style_clean_axes(ax_s1, grid_axis="y")
 
-    ax_s1.fill_between([0.0, 0.10], 0, 74, color=PAL["terra_bg"], alpha=0.65, lw=0, zorder=0)
-    ax_s1.fill_between([0.90, 1.00], 0, 74, color=PAL["navy_bg"], alpha=0.65, lw=0, zorder=0)
+    ax_s1.fill_between([0.0, 0.10], 0, 70, color=PAL["terra_bg"], alpha=0.65, lw=0, zorder=0)
+    ax_s1.fill_between([0.90, 1.00], 0, 70, color=PAL["navy_bg"], alpha=0.65, lw=0, zorder=0)
 
     bins = np.linspace(0, 1, 11)
     cnts, edges, patches = ax_s1.hist(h.share, bins=bins, color=PAL["lt_slate"], edgecolor="white", lw=0.9, zorder=3)
@@ -116,16 +116,17 @@ def main():
     n_tot_h  = ea["n_hospitals"]
     n_chart  = n_tot_h - n_zero
     ax_s1.text(
-        0.50, 0.95,
-        f"Exact 0%-charting ICUs: {n_zero}/{n_tot_h} (n = {n_zstays})  ·  Stay-level: 1,551 unrec vs {ec['n']:,} charted ({n_chart} ICUs, AUROC = {ec['Primary_Adaptive_GBDT_AUROC']:.3f})",
-        transform=ax_s1.transAxes, fontsize=5.3, fontweight="bold", ha="center", va="top", color=PAL["ink"], zorder=5
+        0.50, 1.032,
+        f"Exact 0%-charting ICUs: {n_zero}/{n_tot_h} (n = {n_zstays}) · Stay-level: 1,551 unrecorded vs {ec['n']:,} charted ({n_chart} ICUs, AUROC = {ec['Primary_Adaptive_GBDT_AUROC']:.3f})",
+        transform=ax_s1.transAxes, fontsize=5.15, fontweight="bold", ha="center", va="bottom", color=PAL["ink"], zorder=5
     )
     ax_s1.set_xlim(-0.02, 1.02)
-    ax_s1.set_ylim(0, max(cnts) + 18)
+    ax_s1.set_ylim(0, 73)
+    ax_s1.set_yticks([0, 15, 30, 45, 60, 75])
     ax_s1.set_xlabel("Proportion of TBI Stays with ≥ 1 Motor-GCS Charted in First 24 h (10% Bins)", fontweight="bold", color=PAL["ink"])
     ax_s1.set_ylabel("Number of US eICU Hospitals", fontweight="bold", color=PAL["ink"])
     for ext in ("png", "pdf"):
-        out_f = OUT / f"SuppFig_S1_hospital_v6_3_cc.{ext}"
+        out_f = OUT / f"SuppFig_S1_hospital_v6_6_cc.{ext}"
         if not out_f.exists():
             fig.savefig(out_f, dpi=600 if ext == "png" else None)
     plt.close(fig)
@@ -136,11 +137,11 @@ def main():
     EPI = r19k["within_patient_endpoint_invariance"]
     CRS = r19k["cross_regime_summary"]
 
-    fig = plt.figure(figsize=(9.6, 5.85), facecolor="white")
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.25, 0.95], height_ratios=[1.15, 0.95],
-                          hspace=0.44, wspace=0.28, left=0.185, right=0.980, top=0.930, bottom=0.090)
+    fig = plt.figure(figsize=(9.5, 5.85), facecolor="white")
+    gs_top2 = fig.add_gridspec(1, 2, width_ratios=[1.30, 0.90], wspace=0.26, left=0.185, right=0.980, top=0.930, bottom=0.525)
+    gs_bot2 = fig.add_gridspec(1, 1, left=0.185, right=0.915, top=0.392, bottom=0.090)
 
-    axa = fig.add_subplot(gs[0, 0])
+    axa = fig.add_subplot(gs_top2[0, 0])
     style_clean_axes(axa, grid_axis="x")
     draw_panel_header(axa, "a", "Within-Patient Mortality Endpoint Parity (Locked Primary Model)", x_let=-0.26)
 
@@ -175,11 +176,11 @@ def main():
         tick.set_color(col if is_pri else PAL["slate"])
         if is_pri:
             tick.set_fontweight("bold")
-    axa.set_xlim(0.75, 1.25); axa.set_ylim(-0.6, len(ep_rows) - 0.3)
-    axa.set_xticks([0.75, 0.80, 0.85, 0.90, 0.95])
+    axa.set_xlim(0.768, 1.155); axa.set_ylim(-0.6, len(ep_rows) - 0.3)
+    axa.set_xticks([0.78, 0.82, 0.86, 0.90, 0.94])
     axa.set_xlabel("24-h Landmark AUROC [95% CI] Across Mortality Definitions", fontweight="bold", color=PAL["ink"])
 
-    axb = fig.add_subplot(gs[0, 1])
+    axb = fig.add_subplot(gs_top2[0, 1])
     style_clean_axes(axb, grid_axis="both")
     draw_panel_header(axb, "b", "Pooled Civil-Registry vs. Hospital/ICU Regimes", x_let=-0.12)
     axb.plot([0, 1], [0, 1], "--", color=PAL["lt_slate"], lw=0.85, zorder=2)
@@ -207,11 +208,12 @@ def main():
     grid_f = np.linspace(0, 1, 201)
     axb.fill_between(grid_f, np.interp(grid_f, fpr_h, tpr_h), np.interp(grid_f, fpr_r, tpr_r), color=PAL["m4"], alpha=0.08, zorder=2)
     axb.set_xlim(0, 1.0); axb.set_ylim(0, 1.02)
+    axb.set_box_aspect(1.0)
     axb.set_xlabel("1 - Specificity (False Positive Rate)", fontweight="bold", color=PAL["ink"])
     axb.set_ylabel("Sensitivity (True Positive Rate)", fontweight="bold", color=PAL["ink"])
     axb.legend(loc="lower right", frameon=False, fontsize=4.85, handlelength=1.2, labelspacing=0.28)
 
-    axc = fig.add_subplot(gs[1, :])
+    axc = fig.add_subplot(gs_bot2[0, 0])
     style_clean_axes(axc, grid_axis="y")
     draw_panel_header(axc, "c", "Pre-Landmark (< 24 h) ICU Exit Accounting: Hyperacute Coma Deaths vs. Alert Observation Transfers", y_rel=1.045, x_let=-0.06)
 
@@ -258,22 +260,23 @@ def main():
     xc = np.arange(len(groups_c))
     axc.axvline(2.5, color=PAL["border"], lw=0.95, ls="--", zorder=1)
     for idx_g, (glab, vec, gcol) in enumerate(groups_c):
-        vp = axc.violinplot([vec], positions=[idx_g], vert=True, widths=0.40, showmeans=False, showextrema=False, showmedians=False)
+        vp = axc.violinplot([vec], positions=[idx_g], vert=True, widths=0.52, showmeans=False, showextrema=False, showmedians=False)
         for b in vp["bodies"]:
             b.set_facecolor(gcol); b.set_edgecolor(gcol); b.set_alpha(0.24); b.set_zorder(2)
         q25, med, q75 = np.percentile(vec, [25, 50, 75])
         axc.errorbar(idx_g, med, yerr=[[max(0, med - q25)], [max(0, q75 - med)]], fmt="D", ms=4.8,
                      color=gcol, mec="white", mew=0.5, ecolor=PAL["ink"], elinewidth=1.1, capsize=2.8, zorder=4)
-        axc.text(idx_g, 15.55, f"med = {med:.0f} (IQR {q25:.0f}–{q75:.0f})",
+        axc.text(idx_g, 15.45, f"med = {med:.0f} (IQR {q25:.0f}–{q75:.0f})",
                  ha="center", va="bottom", fontsize=5.4, fontweight="bold", color=PAL["ink"], zorder=5)
 
     axc.set_xticks(xc)
     axc.set_xticklabels([g[0] for g in groups_c], fontsize=5.9, fontweight="bold", color=PAL["ink"])
-    axc.set_yticks([3, 6, 9, 12, 15]); axc.set_ylim(2.1, 17.65)
+    axc.set_xlim(-0.46, len(groups_c) - 0.54)
+    axc.set_yticks([3, 6, 9, 12, 15]); axc.set_ylim(2.2, 17.05)
     axc.set_ylabel("Arrival Total GCS (3–15)", fontweight="bold", color=PAL["ink"])
 
     for ext in ("png", "pdf"):
-        out_f = OUT / f"SuppFig_S2_endpoint_landmark_v6_3_cc.{ext}"
+        out_f = OUT / f"SuppFig_S2_endpoint_landmark_v6_6_cc.{ext}"
         if not out_f.exists():
             fig.savefig(out_f, dpi=600 if ext == "png" else None)
     plt.close(fig)
@@ -325,12 +328,13 @@ def main():
             gx = np.linspace(lo_x, hi_x, 60)
             gy = [float(np.sum(np.exp(-0.5 * ((xv - xc_v) / bw) ** 2) * sv) / max(np.sum(np.exp(-0.5 * ((xv - xc_v) / bw) ** 2)), 1e-9)) for xc_v in gx]
             ax_p.plot(gx, gy, "-", color=PAL["ink"], lw=1.55, label="Smoothed mean", zorder=5)
+        ax_p.set_box_aspect(0.88)
         ax_p.set_xlabel(xl, fontweight="bold", color=PAL["ink"], fontsize=6.2)
         if idx_p == 0:
             ax_p.set_ylabel("TreeSHAP Contribution (Log-Odds)", fontweight="bold", color=PAL["ink"], fontsize=6.4)
             ax_p.legend(loc="upper right", frameon=False, fontsize=5.2, handlelength=1.0)
     for ext in ("png", "pdf"):
-        out_f = OUT / f"SuppFig_S3_shapdep_v6_3_cc.{ext}"
+        out_f = OUT / f"SuppFig_S3_shapdep_v6_6_cc.{ext}"
         if not out_f.exists():
             fig.savefig(out_f, dpi=600 if ext == "png" else None)
     plt.close(fig)
@@ -377,8 +381,8 @@ def main():
 
         ax_s4.set_yticks(ys)
         ax_s4.set_yticklabels([l for _, l in labs] if c_i == 0 else [], fontsize=6.8, fontweight="bold", color=PAL["ink"])
-        ax_s4.set_xlim(0.44, 1.54); ax_s4.set_ylim(-0.55, len(labs) - 0.35)
-        ax_s4.set_xticks([0.50, 0.75, 1.00])
+        ax_s4.set_xlim(0.43, 1.38); ax_s4.set_ylim(-0.55, len(labs) - 0.35)
+        ax_s4.set_xticks([0.50, 0.65, 0.80, 0.95])
         if r_i == 1:
             ax_s4.set_xlabel("24-h Landmark AUROC [95% CI]", fontweight="bold", color=PAL["ink"], fontsize=7.0)
 
@@ -390,11 +394,11 @@ def main():
     )
 
     for ext in ("png", "pdf"):
-        out_f = OUT / f"SuppFig_S4_fairness_v6_3_cc.{ext}"
+        out_f = OUT / f"SuppFig_S4_fairness_v6_6_cc.{ext}"
         if not out_f.exists():
             fig.savefig(out_f, dpi=600 if ext == "png" else None)
     plt.close(fig)
-    print("[saved] SuppFig_S1..S4_v6_3_cc.png & .pdf")
+    print("[saved] SuppFig_S1..S4_v6_6_cc.png & .pdf")
 
 if __name__ == "__main__":
     main()

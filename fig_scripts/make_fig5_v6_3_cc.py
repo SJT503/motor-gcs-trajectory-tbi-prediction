@@ -123,10 +123,10 @@ def main():
             axa.scatter([24], [pt24.auroc.values[0]], color=col, s=22, edgecolor="white", linewidth=0.55, zorder=5)
 
     axa.axvline(24, color=PAL["eicu"], lw=0.95, ls="--", zorder=3)
-    axa.text(24.9, 0.968, "24-h landmark", fontsize=5.6, fontweight="bold", color=PAL["eicu"], va="top", ha="left", zorder=5)
-    y_lo = min(0.71, round(all_min_lo - 0.02, 2))
+    axa.text(24.9, 0.948, "24-h landmark", fontsize=5.6, fontweight="bold", color=PAL["eicu"], va="top", ha="left", zorder=5)
 
-    axa.set_xlim(6, 72); axa.set_ylim(y_lo, 0.980)
+    axa.set_xlim(6, 72); axa.set_ylim(0.742, 0.955)
+    axa.set_yticks([0.75, 0.80, 0.85, 0.90, 0.95])
     axa.set_xticks([6, 12, 24, 36, 48, 60, 72])
     axa.set_xlabel("Hours Since ICU Admission (67 Leak-Free Checkpoints)", fontweight="bold", color=PAL["ink"])
     axa.set_ylabel("AUROC for 28-Day Mortality", fontweight="bold", color=PAL["ink"])
@@ -182,7 +182,7 @@ def main():
 
     axb.set_xticks(xb)
     axb.set_xticklabels([s[0] for s in strata_order], fontsize=5.8, fontweight="bold", color=PAL["ink"])
-    axb.set_xlim(-0.45, 3.45); axb.set_ylim(0, 116)
+    axb.set_xlim(-0.45, 3.45); axb.set_ylim(0, 110.5)
     axb.set_ylabel("Share of Total |SHAP| Attribution (%)", fontweight="bold", color=PAL["ink"])
     axb.legend(handles=[Patch(fc=c, label=l) for _, l, c in b_keys],
                loc="upper center", bbox_to_anchor=(0.48, -0.17), ncol=2, frameon=False, fontsize=5.3, handlelength=1.0, columnspacing=0.8)
@@ -217,7 +217,7 @@ def main():
         if k.startswith("prob_m"): return PAL["post"]
         return PAL["static"]
 
-    for x_g in [0.50, 1.00, 1.50, 2.00]:
+    for x_g in [0.10, 0.25, 0.50, 1.00, 2.00]:
         axc.axvline(x_g, color=PAL["grid"], lw=0.68, zorder=0)
 
     yc = np.arange(len(names))
@@ -235,7 +235,7 @@ def main():
 
     for yv, k, v, vvec in zip(yc, names, vals, real_shap_vecs):
         is_mot = k.startswith("motor") or k.startswith("prob_m")
-        x_txt = max(float(vvec.max()), v) + 0.03
+        x_txt = (np.sqrt(max(float(vvec.max()), v)) + 0.036) ** 2
         axc.text(x_txt, yv, f"{v:.3f}", fontsize=5.15, va="center", ha="left",
                  fontweight="bold" if is_mot else "normal", color=PAL["ink"] if is_mot else PAL["slate"])
 
@@ -247,9 +247,11 @@ def main():
         else:
             tick.set_color(PAL["slate"])
 
-    axc.set_xlim(0.0, 2.40); axc.set_ylim(-0.6, len(names) - 0.4)
-    axc.set_xticks([0.0, 0.5, 1.0, 1.5, 2.0])
-    axc.set_xlabel("|SHAP Value| (Patient Violins, IQR & Mean)", fontweight="bold", color=PAL["ink"])
+    axc.set_xscale("function", functions=(lambda x: np.sqrt(np.maximum(x, 0.0)), lambda x: np.power(np.maximum(x, 0.0), 2)))
+    axc.set_xlim(0.0, 2.52); axc.set_ylim(-0.6, len(names) - 0.4)
+    axc.set_xticks([0.0, 0.1, 0.25, 0.5, 1.0, 2.0])
+    axc.set_xticklabels(["0", "0.1", "0.25", "0.5", "1.0", "2.0"])
+    axc.set_xlabel("|SHAP Value| (√-Spaced Axis; Patient Violins, IQR & Mean)", fontweight="bold", color=PAL["ink"], fontsize=6.45)
     axc.legend(handles=[
         Patch(fc=PAL["level"],  label="Motor level"),
         Patch(fc=PAL["post"],   label="Latent posteriors"),
@@ -280,7 +282,7 @@ def main():
     sens_rows = [
         ("MIMIC-IV Registry 28-d (n=483)",               T["MIMIC_IV_IntVal"]["models"]["Modality_Adaptive_GBDT"]["AUROC"], T["MIMIC_IV_IntVal"]["models"]["Modality_Adaptive_GBDT"]["ci95"], f" (NNE={NNE['MIMIC_IV_IntVal']['NNE']:.2f})", PAL["m4"], True),
         ("MIMIC-IV In-Hospital 28-d (n=483)",            EPI["auroc"], EPI["ci95"], f" ({EPI['events']} hosp d)", PAL["m4"], False),
-        (f"MIMIC-IV Definitive (Ret {C['MIMIC_IV_IntVal']['definitive_retained_frac']*100:.0f}%)", C["MIMIC_IV_IntVal"]["auroc_definitive"], C["MIMIC_IV_IntVal"]["auroc_definitive_ci95"], "", PAL["m4"], False),
+        (f"MIMIC-IV Conformal {{0}}/{{1}} ({C['MIMIC_IV_IntVal']['definitive_retained_frac']*100:.0f}% triaged)", C["MIMIC_IV_IntVal"]["auroc_definitive"], C["MIMIC_IV_IntVal"]["auroc_definitive_ci95"], "", PAL["m4"], False),
         ("Sedative-censored motor (−25.5%)",             HS["sedative_infusion_censored_adaptive"]["auroc"], HS["sedative_infusion_censored_adaptive"]["ci95"], "", PAL["m4"], False),
         ("Excluding DNR/CMO orders (n=465)",             HS["excl_any_code_limit"]["auroc"], HS["excl_any_code_limit"]["ci95"], "", PAL["m4"], False),
         ("MIMIC-III CareVue Primary (n=839)",            T["MIMIC_III_CareVue"]["models"]["Modality_Adaptive_GBDT"]["AUROC"], T["MIMIC_III_CareVue"]["models"]["Modality_Adaptive_GBDT"]["ci95"], f" (NNE={NNE['MIMIC_III_CareVue']['NNE']:.2f})", PAL["m3"], True),
@@ -291,10 +293,10 @@ def main():
         (f"Amsterdam Trauma Primary (NL, n={au_n:,})",   T["AmsterdamUMCdb_Trauma"]["models"]["Modality_Adaptive_GBDT"]["AUROC"], T["AmsterdamUMCdb_Trauma"]["models"]["Modality_Adaptive_GBDT"]["ci95"], f" (NNE={NNE['AmsterdamUMCdb_Trauma']['NNE']:.2f})", PAL["aumc"], True),
         (f"Amsterdam ABI ICP 24 h (NL, n={au_icp_n})",   END["AmsterdamUMCdb_Invasive_ICP_Subgroup"]["auroc_icp_monitored"], MCIS["Amsterdam_ABI_ICP_all_n403"]["ci95"], " (ABI ICP)", PAL["aumc"], False),
         ("Jinhua TBI Routed (CN, n=1,941)",              T["JinhuaNSICU_TBI_S06"]["models"]["Modality_Adaptive_GBDT"]["AUROC"], T["JinhuaNSICU_TBI_S06"]["models"]["Modality_Adaptive_GBDT"]["ci95"], f" (NNE={NNE['JinhuaNSICU_TBI_S06']['NNE']:.2f})", PAL["jinhua"], True),
-        (f"MIMIC-IV GCS ≤ 12: IMPACT-core LR (n={imp_m4['impact_core']['n_complete']})", imp_m4["impact_core"]["AUROC"], imp_m4["impact_core"]["AUROC_boot95"], f" (vs {imp_m4['impact_completecase_allcohort_AUROC']:.3f})", PAL["comp"], False),
+        (f"MIMIC-IV GCS ≤ 12: IMPACT-core LR (n={imp_m4['impact_core']['n_complete']})", imp_m4["impact_core"]["AUROC"], imp_m4["impact_core"]["AUROC_boot95"], f" (Primary: {imp_m4['impact_completecase_allcohort_AUROC']:.3f})", PAL["comp"], False),
     ]
 
-    for x_g in [0.65, 0.75, 0.85, 0.95]:
+    for x_g in [0.72, 0.78, 0.84, 0.90, 0.96]:
         axd.axvline(x_g, color=PAL["grid"], lw=0.68, zorder=0)
     yd = np.arange(len(sens_rows))[::-1]
     axd.fill_betweenx([-0.6, len(sens_rows) + 0.35], 0.80, 0.99, color=PAL["navy_bg"], alpha=0.55, zorder=0)
@@ -317,18 +319,18 @@ def main():
         tick.set_color(col if is_bold else PAL["slate"])
         if is_bold:
             tick.set_fontweight("bold")
-    axd.set_xlim(0.64, 1.27)
+    axd.set_xlim(0.705, 1.185)
     axd.set_ylim(-0.6, len(sens_rows) + 0.35)
-    axd.set_xticks([0.65, 0.75, 0.85, 0.95])
-    axd.set_xlabel("24-h Landmark AUROC [95% CI]", fontweight="bold", color=PAL["ink"])
+    axd.set_xticks([0.72, 0.78, 0.84, 0.90, 0.96])
+    axd.set_xlabel("24-h Landmark AUROC [95% CI]  (NNE = Evaluated per Death)", fontweight="bold", color=PAL["ink"], fontsize=6.35)
     axd.spines[["top", "right"]].set_visible(False)
 
     for ext in ("png", "pdf"):
-        out_f = OUT / f"Fig5_v6_3_cc.{ext}"
+        out_f = OUT / f"Fig5_v6_6_cc.{ext}"
         if not out_f.exists():
             fig.savefig(out_f, dpi=600 if ext == "png" else None)
     plt.close(fig)
-    print("[saved] Fig5_v6_3_cc.png & .pdf")
+    print("[saved] Fig5_v6_6_cc.png & .pdf")
 
 if __name__ == "__main__":
     main()

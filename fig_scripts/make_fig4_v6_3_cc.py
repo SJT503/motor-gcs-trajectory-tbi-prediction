@@ -106,10 +106,10 @@ def main():
         ("JinhuaNSICU_TBI_S06",   "Jinhua TBI (n = 1,941)",    PAL["ochre"],  "f"),
     ]
 
-    fig = plt.figure(figsize=(9.3, 10.8), facecolor="white")
-    gs_r1 = fig.add_gridspec(2, 3, left=0.072, right=0.985, top=0.968, bottom=0.595, wspace=0.22, hspace=0.36)
-    gs_r2 = fig.add_gridspec(1, 2, width_ratios=[1.05, 1.08], left=0.072, right=0.985, top=0.518, bottom=0.292, wspace=0.32)
-    gs_r3 = fig.add_gridspec(1, 3, width_ratios=[1.00, 1.00, 1.06], left=0.072, right=0.985, top=0.214, bottom=0.048, wspace=0.28)
+    fig = plt.figure(figsize=(9.1, 11.2), facecolor="white")
+    gs_r1 = fig.add_gridspec(2, 3, left=0.075, right=0.982, top=0.968, bottom=0.580, wspace=0.24, hspace=0.35)
+    gs_r2 = fig.add_gridspec(1, 2, width_ratios=[1.02, 1.12], left=0.075, right=0.982, top=0.505, bottom=0.286, wspace=0.31)
+    gs_r3 = fig.add_gridspec(1, 3, width_ratios=[1.00, 1.00, 1.08], left=0.075, right=0.982, top=0.210, bottom=0.048, wspace=0.27)
 
     def draw_panel_header(ax, letter, title, y_rel=1.045, x_let=-0.10):
         ax.text(x_let, y_rel, letter, transform=ax.transAxes, fontsize=10.2, fontweight="bold",
@@ -133,37 +133,37 @@ def main():
         ax_cal = fig.add_subplot(gs_r1[r_idx, c_idx], facecolor="white")
         draw_panel_header(ax_cal, let, ctitle, x_let=-0.12 if c_idx == 0 else -0.09)
 
-        for g_v in [0.0, 0.25, 0.50, 0.75]:
+        for g_v in [0.0, 0.2, 0.4, 0.6, 0.8]:
             ax_cal.axhline(g_v, color=PAL["border"] if g_v == 0.0 else PAL["grid"], lw=0.70, zorder=0)
             if g_v > 0.0:
                 ax_cal.axvline(g_v, color=PAL["grid"], lw=0.70, zorder=0)
-        ax_cal.plot([0, 1], [0, 1], ls="--", color=PAL["lt_slate"], lw=0.90, zorder=1)
+        ax_cal.plot([0, 0.80], [0, 0.80], ls="--", color=PAL["lt_slate"], lw=0.90, zorder=1)
 
-        hist_cnt, hist_bins = np.histogram(p_cal, bins=np.linspace(0, 1, 24))
+        hist_cnt, hist_bins = np.histogram(p_cal, bins=np.linspace(0, 0.80, 22))
         x_grid = 0.5 * (hist_bins[:-1] + hist_bins[1:])
-        hist_h = -0.14 + 0.12 * (hist_cnt / max(hist_cnt.max(), 1))
-        ax_cal.fill_between(x_grid, -0.14, hist_h, color=col, alpha=0.28, zorder=2)
+        hist_h = -0.105 + 0.092 * (hist_cnt / max(hist_cnt.max(), 1))
+        ax_cal.fill_between(x_grid, -0.105, hist_h, color=col, alpha=0.28, zorder=2)
         ax_cal.plot(x_grid, hist_h, color=col, lw=0.75, zorder=3)
 
         x0, o0, _, _ = deciles_curve_with_ci(y, p_raw, n_bins=7)
         x1, o1, lo1, hi1 = deciles_curve_with_ci(y, p_cal, n_bins=7)
-        ax_cal.plot(x0, o0, "o--", color=col, lw=1.25, ms=3.5, mfc="white", mew=1.0, alpha=0.88, label="Unadjusted", zorder=4)
+        ax_cal.plot(x0, o0, "o--", color=col, lw=1.25, ms=3.5, mfc="white", mew=1.0, alpha=0.88, label="Frozen (uncalibrated)", zorder=4)
         ax_cal.errorbar(x1, o1, yerr=[np.maximum(0, o1 - lo1), np.maximum(0, hi1 - o1)], fmt="s-",
-                        color=PAL["ink"], lw=1.35, ms=3.5, elinewidth=0.80, capsize=1.9, label="OOF Platt (95% CI)", zorder=5)
+                        color=PAL["ink"], lw=1.35, ms=3.5, elinewidth=0.80, capsize=1.9, label="Local Platt (95% CI)", zorder=5)
 
-        stat_txt = (f"Unadj: slp {rc_s['frozen_slope']:.2f}, CITL {rc_s['frozen_citl']:+.2f}, Brier {rc_s['frozen_brier']:.3f}\n"
-                    f"Platt: slp {rc_s['recal_slope_mean']:.2f}, CITL {rc_s['recal_citl_mean']:+.2f}, Brier {rc_s['recal_brier_mean']:.3f}")
-        ax_cal.text(0.035, 0.965, stat_txt, transform=ax_cal.transAxes, fontsize=5.75, va="top", ha="left",
+        stat_txt = (f"Frozen: slope {rc_s['frozen_slope']:.2f}, CITL {rc_s['frozen_citl']:+.2f}, Brier {rc_s['frozen_brier']:.3f}\n"
+                    f"Local Platt: slope {rc_s['recal_slope_mean']:.2f}, CITL {rc_s['recal_citl_mean']:+.2f}, Brier {rc_s['recal_brier_mean']:.3f}")
+        ax_cal.text(0.032, 0.968, stat_txt, transform=ax_cal.transAxes, fontsize=5.45, va="top", ha="left",
                     color=PAL["ink"], fontweight="bold", linespacing=1.22, zorder=6)
 
-        ax_cal.set_xlim(0, 1.0); ax_cal.set_ylim(-0.15, 1.06)
-        ax_cal.set_xticks([0.0, 0.5, 1.0]); ax_cal.set_yticks([0.0, 0.25, 0.50, 0.75, 1.0])
+        ax_cal.set_xlim(0.0, 0.80); ax_cal.set_ylim(-0.112, 0.84)
+        ax_cal.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8]); ax_cal.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8])
         if c_idx > 0:
             ax_cal.set_yticklabels([])
         else:
             ax_cal.set_ylabel("Observed 28-d Mortality", fontweight="bold", color=PAL["ink"], fontsize=7.0)
         if i == 0:
-            ax_cal.legend(loc="lower right", bbox_to_anchor=(0.99, 0.14), frameon=False, fontsize=5.8, handlelength=1.2)
+            ax_cal.legend(loc="lower right", bbox_to_anchor=(0.99, 0.13), frameon=False, fontsize=5.55, handlelength=1.2)
         if r_idx == 1:
             ax_cal.set_xlabel("Predicted 28-d Mortality Risk", fontweight="bold", color=PAL["ink"], fontsize=6.9)
         ax_cal.spines[["top", "right"]].set_visible(False)
@@ -189,7 +189,7 @@ def main():
     cov_v     = [C_CONF[ck]["empirical_coverage_overall"] * 100.0 for _, ck, _ in conf_list]
     def_frac  = [C_CONF[ck]["definitive_retained_frac"] * 100.0 for _, ck, _ in conf_list]
 
-    for g_y in [0.75, 0.80, 0.85, 0.90, 0.95, 1.00]:
+    for g_y in [0.80, 0.85, 0.90, 0.95, 1.00]:
         axg.axhline(g_y, color=PAL["grid"], lw=0.68, zorder=0)
 
     boot_g = []
@@ -214,18 +214,18 @@ def main():
         axg.fill_between([idx - 0.14, idx + 0.14], [ba, ba], [ba, bd], color=col, alpha=0.09, lw=0, zorder=1)
         axg.plot([idx - 0.14, idx + 0.14], [ba, bd], "-", color=col, lw=1.25, zorder=2)
         axg.scatter([idx - 0.14], [ba], marker="o", facecolor="white", edgecolor=PAL["muted"], linewidth=1.3, s=26, zorder=4,
-                    label="Ungated (100% stays)" if idx == 0 else "")
+                    label="All stays (ungated, 100%)" if idx == 0 else "")
         axg.scatter([idx + 0.14], [bd], marker="D", color=col, edgecolor="white", linewidth=0.5, s=28, zorder=5,
-                    label="90% Conformal singleton ({0}/{1})" if idx == 0 else "")
-        axg.text(idx, hi_ci + 0.010, f"{d_v:+.3f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=col, zorder=5)
-        axg.text(idx, 0.718, f"{cv:.0f}% cov\n{dfc:.0f}% ret", ha="center", va="bottom", fontsize=5.4, fontweight="bold", color=PAL["slate"], linespacing=1.08, zorder=5)
+                    label="Definitive Low {0} / High {1} Risk (90%)" if idx == 0 else "")
+        axg.text(idx, hi_ci + 0.008, f"{d_v:+.3f}", ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=col, zorder=5)
+        axg.text(idx, 0.751, f"{cv:.0f}% cov\n{dfc:.0f}% triaged", ha="center", va="bottom", fontsize=5.15, fontweight="bold", color=PAL["slate"], linespacing=1.06, zorder=5)
 
     axg.set_xticks(xg)
-    axg.set_xticklabels([r[0] for r in conf_list], fontsize=6.0, fontweight="bold", color=PAL["ink"])
-    axg.set_xlim(-0.55, len(conf_list) - 0.40); axg.set_ylim(0.712, 1.055)
-    axg.set_yticks([0.75, 0.80, 0.85, 0.90, 0.95, 1.00])
+    axg.set_xticklabels([r[0] for r in conf_list], fontsize=5.9, fontweight="bold", color=PAL["ink"])
+    axg.set_xlim(-0.55, len(conf_list) - 0.40); axg.set_ylim(0.746, 1.032)
+    axg.set_yticks([0.80, 0.85, 0.90, 0.95, 1.00])
     axg.set_ylabel("28-Day Mortality AUROC", fontweight="bold", color=PAL["ink"])
-    axg.legend(loc="upper right", bbox_to_anchor=(1.0, 1.01), frameon=False, fontsize=5.8, ncol=1, handlelength=1.1)
+    axg.legend(loc="upper right", bbox_to_anchor=(1.0, 1.01), frameon=False, fontsize=5.55, ncol=1, handlelength=1.1)
     axg.spines[["top", "right"]].set_visible(False)
 
     # =========================================================================
@@ -256,14 +256,14 @@ def main():
             k0 = cr["resolved_at_24h_by_labs_and_ct_n"]; n0 = cr["t0_arrival_uncertain_n"]
             c0_pct = cr["resolved_at_24h_pct"]; nnr0 = cr["selective_nnr"]
             pure72 = None
-            r_txt = f"{c0_pct:.1f}% (NNR {nnr0:.2f}) | CT {m_pct:.1f}%"
+            r_txt = f"{c0_pct:.1f}% (NNR {nnr0:.2f}, CT +{m_pct:.0f}%)"
         else:
             k0 = cr["t0_to_t24_chronological_voi"]["resolved_by_primary_n"]
             n0 = cr["t0_arrival_static3"]["uncertain_n"]
             c0_pct = cr["t0_to_t24_chronological_voi"]["resolved_by_primary_pct"]
             nnr0 = cr["t0_to_t24_chronological_voi"]["selective_nnr_primary"]
             pure72 = DECOMP[c_k]["pure_conformal_singleton_by_72h_pct"]
-            r_txt = f"{c0_pct:.1f}% (NNR {nnr0:.2f}) | 72h {pure72:.1f}%"
+            r_txt = f"{c0_pct:.1f}% → {pure72:.1f}% (NNR {nnr0:.2f})"
 
         lo_p, hi_p = wilson95_prop(k0, n0); lo_w, hi_w = 100.0 * lo_p, 100.0 * hi_p
         x_end = pure72 if pure72 is not None else c0_pct
@@ -273,17 +273,17 @@ def main():
                      color=v_col, mec="white", mew=0.45, ecolor=PAL["ink"], elinewidth=0.95, capsize=2.2, zorder=5)
         if pure72 is not None:
             axh.scatter([pure72], [y_pos], marker="s", s=24, color=PAL["navy"], edgecolor="white", lw=0.45, zorder=5)
-        axh.text(94.2, y_pos, r_txt, va="center", ha="left", fontsize=5.55, fontweight="bold", color=PAL["ink"], zorder=5)
+        axh.text(93.8, y_pos, r_txt, va="center", ha="left", fontsize=5.40, fontweight="bold", color=PAL["ink"], zorder=5)
 
     h_leg = [
-        Line2D([0], [0], marker="o", ls="none", mfc="white", mec=PAL["slate"], mew=1.2, ms=4.3, label="24-h marginal VoI (41.6%)"),
-        Line2D([0], [0], marker="D", ls="none", mfc=PAL["teal"], mec="white", mew=0.4, ms=4.6, label="24-h resolved (59.6%)"),
-        Line2D([0], [0], marker="s", ls="none", mfc=PAL["navy"], mec="white", mew=0.4, ms=4.4, label="72-h singleton (79.9%)"),
+        Line2D([0], [0], marker="o", ls="none", mfc="white", mec=PAL["slate"], mew=1.2, ms=4.2, label="+24-h Motor/CT vs Static (41.6%)"),
+        Line2D([0], [0], marker="D", ls="none", mfc=PAL["teal"], mec="white", mew=0.4, ms=4.5, label="0→24 h Uncertainty Resolved (59.6%)"),
+        Line2D([0], [0], marker="s", ls="none", mfc=PAL["navy"], mec="white", mew=0.4, ms=4.3, label="By 72 h Definitive {0}/{1} (79.9%)"),
     ]
-    axh.legend(handles=h_leg, loc="upper left", bbox_to_anchor=(-0.03, 1.02), frameon=False, fontsize=5.35, ncol=3, handletextpad=0.2, columnspacing=0.55)
-    axh.set_yticks(yh); axh.set_yticklabels([r[0] for r in voi_rows], fontsize=6.4, fontweight="bold", color=PAL["ink"])
-    axh.set_xlim(18, 154); axh.set_ylim(-0.6, len(voi_rows) + 0.45); axh.set_xticks([25, 50, 75, 90])
-    axh.set_xlabel("Conformal Singleton Resolution Progression (%)", fontweight="bold", color=PAL["ink"], fontsize=6.8)
+    axh.legend(handles=h_leg, loc="upper left", bbox_to_anchor=(-0.02, 1.025), frameon=False, fontsize=5.05, ncol=2, handletextpad=0.22, columnspacing=0.65, labelspacing=0.18)
+    axh.set_yticks(yh); axh.set_yticklabels([r[0] for r in voi_rows], fontsize=6.3, fontweight="bold", color=PAL["ink"])
+    axh.set_xlim(21, 138); axh.set_ylim(-0.6, len(voi_rows) + 0.65); axh.set_xticks([25, 50, 75, 90])
+    axh.set_xlabel("Uncertain Stays Resolved into {0}/{1} (%, NNR = Re-check Count)", fontweight="bold", color=PAL["ink"], fontsize=6.45)
     axh.spines[["top", "right"]].set_visible(False)
 
     # =========================================================================
@@ -302,9 +302,9 @@ def main():
         axi.plot(t_levels, ys_ret, "o-", color=col, lw=1.35, ms=3.3, mec="white", mew=0.35, label=ctitle.split(" ")[0], zorder=4)
     ret_mat = np.vstack(ret_mat)
     axi.fill_between(t_levels, ret_mat.min(axis=0), ret_mat.max(axis=0), color=PAL["navy"], alpha=0.07, zorder=1)
-    axi.set_xlim(79.2, 95.8); axi.set_ylim(24, 104); axi.set_xticks([80, 85, 90, 95])
+    axi.set_xlim(79.2, 95.8); axi.set_ylim(26, 101); axi.set_xticks([80, 85, 90, 95])
     axi.set_xlabel("Nominal Coverage Target (%)", fontweight="bold", color=PAL["ink"], fontsize=6.8)
-    axi.set_ylabel("Retained Singleton Stays (%)", fontweight="bold", color=PAL["ink"], fontsize=6.8)
+    axi.set_ylabel("Triaged Definitive {0}/{1} Stays (%)", fontweight="bold", color=PAL["ink"], fontsize=6.6)
     axi.legend(loc="lower left", frameon=False, fontsize=5.6, ncol=2, handlelength=1.0, columnspacing=0.5)
     axi.spines[["top", "right"]].set_visible(False)
 
@@ -314,8 +314,8 @@ def main():
     for g_y in [88, 90, 92, 94, 96]:
         axj.axhline(g_y, color=PAL["grid"], lw=0.68, zorder=0)
     axj.axhline(90.0, color=PAL["terra"], lw=0.90, ls="--", zorder=2)
-    axj.axvline(150, ymax=0.74, color=PAL["slate"], lw=0.88, ls=":", alpha=0.85, zorder=2)
-    axj.text(155, 86.7, "n = 150 stays", fontsize=5.8, fontweight="bold", color=PAL["ink"], va="bottom", ha="left", zorder=5)
+    axj.axvline(150, ymax=0.80, color=PAL["slate"], lw=0.88, ls=":", alpha=0.85, zorder=2)
+    axj.text(155, 86.8, "n = 150 stays", fontsize=5.8, fontweight="bold", color=PAL["ink"], va="bottom", ha="left", zorder=5)
     for ck, clab, col in [
         ("MIMIC_III_CareVue",     "MIMIC-III", PAL["teal"]),
         ("eICU_CRD",              "eICU-CRD",  PAL["terra"]),
@@ -328,8 +328,8 @@ def main():
         q75 = np.array([NC_CV[ck][str(nv)]["coverage_iqr"][1] * 100.0 for nv in nc_grid])
         axj.fill_between(nc_grid, q25, q75, color=col, alpha=0.12, lw=0, zorder=1)
         axj.plot(nc_grid, ym, "s-", color=col, lw=1.30, ms=3.2, mec="white", mew=0.35, label=clab, zorder=4)
-    axj.set_xlim(40, 312); axj.set_ylim(86.2, 100.6); axj.set_xticks([50, 100, 150, 200, 300])
-    axj.set_yticks([88, 90, 92, 94, 96, 98])
+    axj.set_xlim(40, 312); axj.set_ylim(86.5, 98.2); axj.set_xticks([50, 100, 150, 200, 300])
+    axj.set_yticks([88, 90, 92, 94, 96])
     axj.set_xlabel("Local Calibration Stays ($n_{\\mathrm{cal}}$)", fontweight="bold", color=PAL["ink"], fontsize=6.8)
     axj.set_ylabel("Empirical 90% Coverage (%)", fontweight="bold", color=PAL["ink"], fontsize=6.8)
     axj.legend(loc="upper right", bbox_to_anchor=(0.99, 1.01), frameon=False, fontsize=5.4, ncol=3, handlelength=0.85, columnspacing=0.45)
@@ -349,18 +349,20 @@ def main():
         axk.plot(ts, nb_all, ":", color=col, lw=0.75, alpha=0.42, zorder=2)
         axk.plot(ts, nb_m, "-", color=col, lw=1.40, label=f"{sh_n} ({prev*100:.1f}%)", zorder=4)
     axk.plot(ts, np.zeros_like(ts), "-", color=PAL["ink"], lw=0.88, label="Treat-none", zorder=3)
-    axk.set_xlim(0.05, 0.50); axk.set_ylim(-0.025, 0.178); axk.set_xticks([0.05, 0.15, 0.25, 0.35, 0.50])
+    axk.plot([], [], ":", color=PAL["muted"], lw=1.0, label="Treat-all (dotted)")
+    axk.set_xlim(0.05, 0.50); axk.set_ylim(-0.020, 0.168); axk.set_xticks([0.05, 0.15, 0.25, 0.35, 0.50])
+    axk.set_yticks([0.00, 0.04, 0.08, 0.12, 0.16])
     axk.set_xlabel("Threshold Probability ($p_t$)", fontweight="bold", color=PAL["ink"], fontsize=6.8)
     axk.set_ylabel("Net Benefit", fontweight="bold", color=PAL["ink"], fontsize=6.8)
-    axk.legend(loc="upper right", frameon=False, fontsize=5.35, ncol=2, handlelength=0.9, columnspacing=0.45)
+    axk.legend(loc="upper right", frameon=False, fontsize=5.15, ncol=2, handlelength=0.9, columnspacing=0.42, labelspacing=0.20)
     axk.spines[["top", "right"]].set_visible(False)
 
     for ext in ("png", "pdf"):
-        out_f = OUT / f"Fig4_v6_3_cc.{ext}"
+        out_f = OUT / f"Fig4_v6_6_cc.{ext}"
         if not out_f.exists():
             fig.savefig(out_f, dpi=600 if ext == "png" else None)
     plt.close(fig)
-    print("[saved] Fig4_v6_3_cc.png & .pdf")
+    print("[saved] Fig4_v6_6_cc.png & .pdf")
 
 if __name__ == "__main__":
     main()

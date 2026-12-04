@@ -60,11 +60,11 @@ PAL = {
 
 @retry_limit(2)
 def main():
-    fig = plt.figure(figsize=(8.60, 6.45), facecolor="white")
-    ax = fig.add_axes([0.008, 0.010, 0.984, 0.980])
+    fig = plt.figure(figsize=(8.60, 6.72), facecolor="white")
+    ax = fig.add_axes([0.008, 0.008, 0.984, 0.984])
     ax.axis("off")
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 100)
+    ax.set_ylim(-4.2, 100)
 
     checked_boxes = []   # (x1, y1, x2, y2, label_tag)
     text_artists  = []   # (Text, parent_box_bounds_or_None)
@@ -134,8 +134,8 @@ def main():
     bx_a2 = add_box(0.8, 58.6, 33.2, 72.2, fc=PAL["navy_bg"], ec=PAL["navy"], lw=1.55, tag="a_landmark")
     add_txt(17.0, 69.1, "24-h Landmark Cohort", fs=8.9, fw="bold", col=PAL["navy"], parent=bx_a2)
     add_txt(17.0, 65.6, "n = 2,700  (402 deaths, 14.9%)", fs=8.5, fw="bold", col=PAL["ink"], parent=bx_a2)
-    add_txt(17.0, 61.5, "Severe 3–8: 684 · Mod: 555 · Mild: 1,456\nSerial motor: n = 2,695 (99.8%, med 13)",
-            fs=7.35, col=PAL["slate"], ls_sp=1.22, parent=bx_a2)
+    add_txt(17.0, 61.5, "Severe 3–8: 684 · Mod: 555 · Mild: 1,456\nSerial motor: n = 2,695 (99.8%, med 13 checks)",
+            fs=7.30, col=PAL["slate"], ls_sp=1.22, parent=bx_a2)
 
     draw_arrow(17.0, 58.6, 17.0, 54.4, col=PAL["navy"], lw=1.15)
 
@@ -152,14 +152,14 @@ def main():
     # Split 2: Tune
     bx_tu = add_box(1.8, 27.6, 32.2, 37.8, fc="white", ec=PAL["line_mid"], lw=0.95, tag="a_tune", accent_left=PAL["teal"])
     add_txt(17.3, 35.1, "Disjoint Tune · 2018–2019  (n = 556)", fs=8.3, fw="bold", col=PAL["teal"], parent=bx_tu)
-    add_txt(17.3, 30.8, "73 deaths · Tune-Select: n = 278\nUntouched Tune-Calib: n = 278 (90% C(x))",
-            fs=7.35, col=PAL["slate"], ls_sp=1.22, parent=bx_tu)
+    add_txt(17.3, 30.8, "73 deaths · Tune-Select: n = 278\nUntouched Tune-Calib: n = 278 (90% conformal)",
+            fs=7.30, col=PAL["slate"], ls_sp=1.22, parent=bx_tu)
 
     # SELECTIVE HIGHLIGHT 2: Held-out Temporal Validation
     bx_va = add_box(1.8, 15.0, 32.2, 25.4, fc=PAL["terra_bg"], ec=PAL["terra"], lw=1.50, tag="a_val", accent_left=PAL["terra"])
     add_txt(17.3, 22.6, "Step 1a · Temporal Val  (n = 483)", fs=8.4, fw="bold", col=PAL["terra"], parent=bx_va)
-    add_txt(17.3, 18.2, "2020–2022 · 81 deaths (16.8%)\nSevere 3–8: n = 114 · VoI NNR = 2.58",
-            fs=7.45, col=PAL["ink"], ls_sp=1.22, parent=bx_va)
+    add_txt(17.3, 18.2, "2020–2022 · 81 deaths (16.8%)\nSevere 3–8: n = 114 · Re-check NNR = 2.58",
+            fs=7.35, col=PAL["ink"], ls_sp=1.22, parent=bx_va)
 
     # =========================================================================
     # PANEL B: Right 5-Row Structured Cohort-to-Routing Flow (x = 35.6 .. 99.4)
@@ -179,7 +179,7 @@ def main():
          "n = 839  (155 d, 18.5%)",
          "Zero MIMIC-IV overlap\nSevere GCS 3–8: n = 321",
          "Motor + Head-CT",
-         f"Motor 98.9% · CT {m3_ct_pct:.1f}%\nVoI NNR = 2.29"),
+         f"Motor 98.9% · CT {m3_ct_pct:.1f}%\nRe-check NNR = 2.29"),
 
         (68.0, False,
          "Step 2 · eICU-CRD (US)",
@@ -187,7 +187,7 @@ def main():
          "n = 4,440  (520 d, 11.7%)",
          "130 US ICUs (2014–2015)\nSevere GCS 3–8: n = 821",
          "Hospital-Adaptive",
-         f"Charted: 2,889 ({ei_aud['n_hospitals'] - ei_aud['n_zero_charting_hospitals']} ICUs)\nStatic: 1,551 (402 in 39 0%-ICUs)\nCharted NNR = 2.99"),
+         f"Charted: 2,889 ({ei_aud['n_hospitals'] - ei_aud['n_zero_charting_hospitals']} ICUs)\nStatic: 1,551 (402 in 39 0%-ICUs)\nRe-check NNR = 2.99"),
 
         (52.2, False,
          "Step 3a · HiRID (Swiss)",
@@ -195,7 +195,7 @@ def main():
          "n = 1,209  (101 d, 8.4%)",
          "Neuro/ICP: 2,805 (285 d)\nExpanded ABI: 6,349 (495 d)",
          "Sedation & ICP Strata",
-         "Deep RASS ≤ −3: n = 854\nABI ICP: 1,736 · NNR = 1.96"),
+         "Deep RASS ≤ −3: n = 854\nABI ICP: n = 1,736\nRe-check NNR = 1.96"),
 
         (36.4, False,
          "Step 3b · Amsterdam (NL)",
@@ -203,7 +203,7 @@ def main():
          f"n = {s19a['amsterdam_trauma_n']:,}  ({s19a['amsterdam_trauma_d28']} d, 8.7%)",
          f"Expanded ABI: {s19a['amsterdam_abi_n']:,} ({s19a['amsterdam_abi_d28']} d)\n99.9% observed 3-part GCS",
          "Awakening & Sedation",
-         f"Sedated 3–8: {au_sed_n}/{au_sev_n} (97.4%)\nAwakeners {au_awk_p:.1f}% · NNR = 2.10"),
+         f"Sedated 3–8: {au_sed_n}/{au_sev_n} (97.4%)\nAwakeners: {au_awk_p:.1f}%\nRe-check NNR = 2.10"),
 
         (20.6, True,
          "Step 4 · Jinhua (China)",
@@ -211,7 +211,7 @@ def main():
          f"n = {s19a['jinhua_tbi_s06_n']:,}  ({s19a['jinhua_tbi_s06_d28']} d, 12.4%)",
          f"Expanded ABI: {s19a['jinhua_abi_n']:,} ({s19a['jinhua_abi_d28']} d)\nIn-hospital ≤ 28-d mortality",
          "Head-CT Fallback",
-         f"CT ≤ 24 h: {jh_ct_pct:.1f}% ({jh_ct_n:,})\nNo flowsheet · Proxy {jh_map_pct:.1f}%\nCT VoI NNR = 3.88"),
+         f"CT ≤ 24 h: {jh_ct_pct:.1f}% ({jh_ct_n:,})\nNo flowsheet · Proxy {jh_map_pct:.1f}%\nCT re-check NNR = 3.88"),
     ]
 
     for yc, is_ct, s_tit, s_sub, c_tit, c_sub, r_tit, r_sub in rows_b:
@@ -255,6 +255,9 @@ def main():
     add_txt(50.1, 3.8,
             "Local Calibration (≥ 150 Stays)  →  0–72 h 90% Mondrian Conformal Triage:   {0} Low Risk   |   {0, 1} Timed Reassessment   |   {1} Escalate Monitoring",
             fs=7.8, fw="bold", col=PAL["ink"], parent=bx_sum)
+    add_txt(50.1, -1.55,
+            "Abbreviations: ABI, acute brain injury; d, 28-day deaths; dx, diagnosis; ICP, intracranial pressure; mGCS, motor GCS;\nRASS, Richmond Agitation-Sedation Scale; Re-check NNR, stays re-checked at 24 h to resolve 1 uncertain stay.",
+            fs=6.45, col=PAL["muted"], ha="center", va="center", ls_sp=1.22, parent=(1.0, -4.0, 99.2, 1.1))
 
     # =========================================================================
     # PROGRAMMATIC COLLISION & BOUNDING-BOX VERIFICATION (MANDATORY GATE)
@@ -287,8 +290,8 @@ def main():
             ov_t = (x1a < x2b - 0.08) and (x2a > x1b + 0.08) and (y1a < y2b - 0.08) and (y2a > y1b + 0.08)
             assert not ov_t, f"Rendered text collision between '{s1}' and '{s2}'!"
 
-    out_png = OUT / "Fig1_v6_3_cc.png"
-    out_pdf = OUT / "Fig1_v6_3_cc.pdf"
+    out_png = OUT / "Fig1_v6_7_cc.png"
+    out_pdf = OUT / "Fig1_v6_7_cc.pdf"
     if not out_png.exists():
         fig.savefig(out_png, dpi=600)
     if not out_pdf.exists():

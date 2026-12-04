@@ -15,6 +15,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.lines import Line2D
 from sklearn.metrics import roc_curve
 
 ROOT = Path("E:/TBI subtype")
@@ -81,12 +82,12 @@ def trim_tails(arr):
 
 @retry_limit(2)
 def main():
-    fig = plt.figure(figsize=(12.1, 7.25), facecolor="white")
-    gs_a = fig.add_gridspec(1, 1, left=0.050, right=0.268, top=0.942, bottom=0.555)
-    gs_b = fig.add_gridspec(1, 1, left=0.426, right=0.680, top=0.942, bottom=0.555)
-    gs_c = fig.add_gridspec(1, 1, left=0.774, right=0.988, top=0.942, bottom=0.555)
-    gs_bot = fig.add_gridspec(1, 2, width_ratios=[1.04, 1.06],
-                              left=0.060, right=0.988, top=0.430, bottom=0.082, wspace=0.26)
+    fig = plt.figure(figsize=(12.2, 7.25), facecolor="white")
+    gs_a = fig.add_gridspec(1, 1, left=0.050, right=0.265, top=0.942, bottom=0.580)
+    gs_b = fig.add_gridspec(1, 1, left=0.434, right=0.682, top=0.942, bottom=0.580)
+    gs_c = fig.add_gridspec(1, 1, left=0.776, right=0.988, top=0.942, bottom=0.580)
+    gs_bot = fig.add_gridspec(1, 2, width_ratios=[1.02, 1.08],
+                              left=0.060, right=0.988, top=0.440, bottom=0.082, wspace=0.26)
 
     def draw_panel_header(ax, letter, title, y_rel=1.042, x_let=-0.068):
         ax.text(x_let, y_rel, letter, transform=ax.transAxes, fontsize=9.8, fontweight="bold",
@@ -123,6 +124,7 @@ def main():
     tpr_mat = np.vstack(tpr_mat)
     axa.fill_between(grid_fpr, tpr_mat.min(axis=0), tpr_mat.max(axis=0), color=PAL["navy"], alpha=0.07, zorder=2)
     axa.set_xlim(0.0, 1.0); axa.set_ylim(0.0, 1.02)
+    axa.set_box_aspect(1.0)
     axa.set_xlabel("1 - Specificity (False Positive Rate)", fontweight="bold", color=PAL["ink"])
     axa.set_ylabel("Sensitivity (True Positive Rate)", fontweight="bold", color=PAL["ink"])
     axa.legend(loc="lower right", frameon=False, fontsize=5.6, handlelength=1.25, labelspacing=0.22)
@@ -135,9 +137,8 @@ def main():
     draw_panel_header(axb, "b", "24-h Landmark AUROC (Primary Model, B = 2,000)", x_let=-0.075)
 
     def def_lbl(ck):
-        cv = C[ck]["empirical_coverage_overall"] * 100.0
         rt = C[ck]["definitive_retained_frac"] * 100.0
-        return f"  Definitive Set (Cov {cv:.0f}%, Ret {rt:.0f}%)"
+        return f"  90% Conformal {{0}}/{{1}} ({rt:.0f}% triaged)"
 
     au_n = T["AmsterdamUMCdb_Trauma"]["n"]
     au_abi_n = T["AmsterdamUMCdb_ABI"]["n"]
@@ -155,7 +156,7 @@ def main():
         (def_lbl("JinhuaNSICU_TBI_S06"),         C["JinhuaNSICU_TBI_S06"]["auroc_definitive"],                            *C["JinhuaNSICU_TBI_S06"]["auroc_definitive_ci95"],                      "JinhuaNSICU_TBI_S06__Conformal_Definitive",     PAL["ochre"],  False),
     ]
     ys = np.arange(len(rows_b))[::-1]
-    for x_g in [0.75, 0.80, 0.85, 0.90, 0.95]:
+    for x_g in [0.78, 0.82, 0.86, 0.90, 0.94, 0.98]:
         axb.axvline(x_g, color=PAL["grid"], lw=0.68, zorder=0)
     axb.fill_betweenx([-0.6, len(rows_b) - 0.3], 0.80, 0.99, color=PAL["navy_bg"], alpha=0.55, zorder=0)
     axb.axvline(0.80, color=PAL["navy"], lw=0.78, ls="--", alpha=0.55, zorder=1)
@@ -180,8 +181,8 @@ def main():
         tick.set_color(PAL["ink"] if main else PAL["slate"])
         if main:
             tick.set_fontweight("bold")
-    axb.set_xlim(0.73, 1.22); axb.set_ylim(-0.6, len(rows_b) - 0.25)
-    axb.set_xticks([0.75, 0.80, 0.85, 0.90, 0.95])
+    axb.set_xlim(0.768, 1.188); axb.set_ylim(-0.6, len(rows_b) - 0.25)
+    axb.set_xticks([0.78, 0.82, 0.86, 0.90, 0.94, 0.98])
     axb.set_xlabel("24-h Landmark AUROC [95% CI]", fontweight="bold", color=PAL["ink"])
     axb.spines[["top", "right"]].set_visible(False)
 
@@ -201,8 +202,8 @@ def main():
         ("Jinhua TBI (1,941)*",    "JinhuaNSICU_TBI_S06"),
     ]
     m_cols = [
-        ("Static_S0",              "Static\nS0"),
-        ("Reanchored_S1",          "Motor\nS1"),
+        ("Static_S0",              "Admission\nStatic"),
+        ("Reanchored_S1",          "+24-h\nMotor"),
         ("LightGBM",               "Light\nGBM"),
         ("CatBoost",               "Cat\nBoost"),
         ("Tabular_MLP",            "Tabular\nMLP"),
@@ -233,11 +234,15 @@ def main():
         for bc in best_cs:
             axc.scatter([bc], [r_i - 0.28], marker="D", color="#E5A93B", edgecolor="white", linewidth=0.45, s=13, zorder=5)
 
+    axc.legend(
+        handles=[Line2D([0], [0], marker="D", ls="none", mfc="#E5A93B", mec="white", mew=0.45, ms=4.5, label="Row max")],
+        loc="lower right", bbox_to_anchor=(1.02, 0.998), frameon=False, fontsize=5.5, handletextpad=0.15
+    )
     axc.set_xticks(np.arange(len(m_cols)))
-    axc.set_xticklabels([m[1] for m in m_cols], fontsize=5.15, fontweight="bold", color=PAL["ink"])
+    axc.set_xticklabels([m[1] for m in m_cols], fontsize=5.05, fontweight="bold", color=PAL["ink"])
     axc.set_yticks(np.arange(len(t_cohorts)))
     axc.set_yticklabels([c[0] for c in t_cohorts], fontsize=5.55, fontweight="bold", color=PAL["ink"])
-    axc.set_xlabel("Architecture (*Unrecorded flowsheets routed to Static / Static+CT)", fontweight="bold", color=PAL["slate"], fontsize=5.45)
+    axc.set_xlabel("Architecture (*No-flowsheet stays routed to Admission Static / Static+CT)", fontweight="bold", color=PAL["slate"], fontsize=5.35)
     axc.spines[["top", "right", "left", "bottom"]].set_visible(False)
 
     # =========================================================================
@@ -255,7 +260,7 @@ def main():
     draw_panel_header(axd, "d", f"Severe TBI (GCS 3–8) 24-h Motor Awakening Gain (5 Cohorts, N = {n_sev_5:,})", x_let=-0.055)
 
     xd = np.arange(len(sev_cohorts))
-    for y_g in [0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]:
+    for y_g in [0.70, 0.75, 0.80, 0.85, 0.90, 0.95]:
         axd.axhline(y_g, color=PAL["grid"], lw=0.68, zorder=0)
 
     for idx, (_, ck, col) in enumerate(sev_cohorts):
@@ -270,21 +275,22 @@ def main():
         axd.fill_between(xs_3, [s0, s0, s0], ys_3, color=col, alpha=0.12, lw=0, zorder=1)
         axd.plot(xs_3, ys_3, "-", color=col, lw=1.55, zorder=3)
         axd.scatter([xs_3[0]], [s0], marker="o", facecolor="white", edgecolor=PAL["muted"], linewidth=1.3, s=28, zorder=4,
-                    label="Step 0: First-24-h Static Baseline (S0)" if idx == 0 else "")
+                    label="Step 0: Admission Static Baseline (18 vars)" if idx == 0 else "")
         axd.scatter([xs_3[1]], [s1], marker="s", color=PAL["cobalt"], edgecolor="white", linewidth=0.5, s=28, zorder=4,
-                    label="Step 1: + 24-h Motor Level Updating (S1)" if idx == 0 else "")
+                    label="Step 1: + 24-h Motor-GCS Updating" if idx == 0 else "")
         axd.errorbar(xs_3[2], sf, yerr=[[max(0, sf - lo_c)], [max(0, hi_c - sf)]], fmt="D", ms=5.2,
                      color=col, mec="white", mew=0.5, ecolor=col, elinewidth=1.15, capsize=2.4, zorder=5,
-                     label="Step 2: Full Primary Model (95% CI)" if idx == 0 else "")
-        axd.text(idx, max(hi_c, sf) + 0.014, f"{s0:.2f} → {sf:.2f}\n({d_val:+.3f})",
-                 ha="center", va="bottom", fontsize=5.6, fontweight="bold", color=col, linespacing=1.08, zorder=5)
+                     label="Step 2: Full 24-h Primary Model (95% CI)" if idx == 0 else "")
+        axd.text(idx, max(hi_c, sf) + 0.011, f"{s0:.2f} → {sf:.2f}\n({d_val:+.3f})",
+                 ha="center", va="bottom", fontsize=5.6, fontweight="bold", color=col, linespacing=1.06, zorder=5)
 
     axd.set_xticks(xd)
     axd.set_xticklabels([g[0] for g in sev_cohorts], fontsize=6.0, fontweight="bold", color=PAL["ink"])
-    axd.set_xlim(-0.52, len(sev_cohorts) - 0.44); axd.set_ylim(0.62, 1.03)
+    axd.set_xlim(-0.50, len(sev_cohorts) - 0.44); axd.set_ylim(0.688, 1.022)
+    axd.set_yticks([0.70, 0.75, 0.80, 0.85, 0.90, 0.95])
     axd.set_ylabel("Within-Stratum AUROC in Severe TBI (GCS 3–8)", fontweight="bold", color=PAL["ink"])
     axd.set_xlabel(f"Serial-Flowsheet Cohorts (Severe Admission GCS 3–8, N = {n_sev_5:,})", fontweight="bold", color=PAL["ink"])
-    axd.legend(loc="lower right", frameon=False, fontsize=5.6, handlelength=1.2)
+    axd.legend(loc="upper right", frameon=False, fontsize=5.45, handlelength=1.2, labelspacing=0.22)
     axd.spines[["top", "right"]].set_visible(False)
 
     # =========================================================================
@@ -322,8 +328,8 @@ def main():
 
     we = 0.23
     v_col1 = [g[1] for g in ct_groups]; v_col2 = [g[2] for g in ct_groups]; v_col3 = [g[3] for g in ct_groups]
-    b1 = axe.bar(xe - we, v_col1, we, color=PAL["lt_slate"], edgecolor="white", lw=0.6, label="Unadapted (Static S0 / Naive 24-h MICE)", zorder=3)
-    b2 = axe.bar(xe,      v_col2, we, color=PAL["cobalt"],   edgecolor="white", lw=0.6, label="Routed Clinical (24-h Motor / Static S0)", zorder=3)
+    b1 = axe.bar(xe - we, v_col1, we, color=PAL["lt_slate"], edgecolor="white", lw=0.6, label="Unadapted (Admission Static / Naive 24-h MICE)", zorder=3)
+    b2 = axe.bar(xe,      v_col2, we, color=PAL["cobalt"],   edgecolor="white", lw=0.6, label="Routed Clinical (24-h Motor or Admission Static)", zorder=3)
     b3 = axe.bar(xe + we, v_col3, we, color=PAL["navy"],     edgecolor="white", lw=0.6, label="Modality-Adaptive + Head-CT NLP (≤ 24 h)", zorder=3)
 
     for bars in (b1, b2, b3):
@@ -342,17 +348,18 @@ def main():
 
     axe.set_xticks(xe)
     axe.set_xticklabels([g[0] for g in ct_groups], fontsize=5.35, fontweight="bold", color=PAL["ink"])
-    axe.set_ylim(0.62, 0.985)
+    axe.set_ylim(0.635, 0.948)
+    axe.set_yticks([0.65, 0.70, 0.75, 0.80, 0.85, 0.90])
     axe.set_ylabel("24-h Landmark AUROC", fontweight="bold", color=PAL["ink"])
-    axe.legend(loc="upper right", frameon=False, fontsize=5.35, handlelength=1.15)
+    axe.legend(loc="upper right", frameon=False, fontsize=5.25, handlelength=1.15)
     axe.spines[["top", "right"]].set_visible(False)
 
     for ext in ("png", "pdf"):
-        out_f = OUT / f"Fig3_v6_4_cc.{ext}"
+        out_f = OUT / f"Fig3_v6_7_cc.{ext}"
         if not out_f.exists():
             fig.savefig(out_f, dpi=600 if ext == "png" else None)
     plt.close(fig)
-    print("[saved] Fig3_v6_4_cc.png & .pdf")
+    print("[saved] Fig3_v6_7_cc.png & .pdf")
 
 if __name__ == "__main__":
     main()
